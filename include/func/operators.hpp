@@ -52,4 +52,10 @@ TFunction operator+(const L& lhs, const R& rhs) {
   return detail::Combine(operands.first, operands.second, std::plus<double>{});
 }
 
+template <class L, class R>
+TFunction operator-(const L& lhs, const R& rhs) {
+  const auto operands = detail::CheckedOperands(lhs, rhs);
+  return detail::Combine(operands.first, operands.second, std::minus<double>{});
+}
+
 }  // namespace func
