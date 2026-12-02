@@ -2,6 +2,7 @@
 
 #include "func/creators/constant.hpp"
 #include "func/creators/ident.hpp"
+#include "func/creators/power.hpp"
 
 #include <memory>
 #include <stdexcept>
@@ -42,6 +43,7 @@ TFunctionPtr TFunctionFactory::CreateWith(const std::string& type,
 void TFunctionFactory::RegisterAll() {
   Register("ident", std::make_shared<TIdentCreator>());
   Register("const", std::make_shared<TConstCreator>());
+  Register("power", std::make_shared<TPowerCreator>());
 }
 
 }  // namespace func
