@@ -44,12 +44,26 @@ TFunction Combine(const TFunction& left, const TFunction& right, Op op) {
       [left, right, op](double x) { return op(left(x), right(x)); });
 }
 
+template <class ValueOp>
+TFunction CombineWithDeriv(const TFunction& left, const TFunction& right,
+                           ValueOp valueOp,
+                           std::function<double(double)> deriv) {
+  return TFunction(
+      [left, right, valueOp](double x) { return valueOp(left(x), right(x)); },
+      std::move(deriv), [] { return std::string("(expr)"); }, "expression");
+}
+
 }  // namespace detail
 
 template <class L, class R>
 TFunction operator+(const L& lhs, const R& rhs) {
   const auto operands = detail::CheckedOperands(lhs, rhs);
-  return detail::Combine(operands.first, operands.second, std::plus<double>{});
+  const TFunction left = operands.first;
+  const TFunction right = operands.second;
+  return detail::CombineWithDeriv(
+      left, right, std::plus<double>{}, [left, right](double x) {
+        return left.GetDeriv(x) + right.GetDeriv(x);
+      });
 }
 
 template <class L, class R>
