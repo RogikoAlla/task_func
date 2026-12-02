@@ -11,5 +11,7 @@ TEST(Subtraction, SubtractsPointwise) {
   EXPECT_DOUBLE_EQ(diff(3.0), 8.0);
   EXPECT_DOUBLE_EQ(diff(0.0), -1.0);
   EXPECT_DOUBLE_EQ(diff(-2.0), 3.0);
-  EXPECT_THROW(diff.GetDeriv(1.0), std::logic_error);
+  EXPECT_DOUBLE_EQ(diff.GetDeriv(3.0), 6.0);
+  EXPECT_DOUBLE_EQ(diff.GetDeriv(0.0), 0.0);
+  EXPECT_DOUBLE_EQ(diff.GetDeriv(-2.0), -4.0);
 }

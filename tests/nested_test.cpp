@@ -13,7 +13,8 @@ TEST(Nested, MultipliesSumByAnotherFunction) {
   const func::TFunction expr = (*f + *g) * *h;
   EXPECT_DOUBLE_EQ(expr(1.0), 26.0);
   EXPECT_DOUBLE_EQ(expr(2.0), 286.0);
-  EXPECT_THROW(expr.GetDeriv(1.0), std::logic_error);
+  EXPECT_DOUBLE_EQ(expr.GetDeriv(1.0), 79.0);
+  EXPECT_DOUBLE_EQ(expr.GetDeriv(2.0), 535.0);
 }
 
 TEST(Nested, DividesDifferenceByConstant) {
@@ -24,4 +25,16 @@ TEST(Nested, DividesDifferenceByConstant) {
   const func::TFunction expr = (*x - *one) / *two;
   EXPECT_DOUBLE_EQ(expr(1.0), 0.0);
   EXPECT_DOUBLE_EQ(expr(5.0), 2.0);
+  EXPECT_DOUBLE_EQ(expr.GetDeriv(1.0), 0.5);
+  EXPECT_DOUBLE_EQ(expr.GetDeriv(5.0), 0.5);
+}
+
+TEST(Nested, DifferentiatesProductOfSums) {
+  const func::TFunctionFactory factory;
+  const auto x = factory.Create("ident");
+  const auto one = factory.Create("const", 1.0);
+  const auto two = factory.Create("const", 2.0);
+  const func::TFunction expr = (*x + *one) * (*x + *two);
+  EXPECT_DOUBLE_EQ(expr(3.0), 20.0);
+  EXPECT_DOUBLE_EQ(expr.GetDeriv(3.0), 9.0);
 }

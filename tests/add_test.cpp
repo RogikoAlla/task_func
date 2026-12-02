@@ -15,10 +15,12 @@ TEST(Addition, AddsPointwise) {
   EXPECT_DOUBLE_EQ(sum(-4.0), -1.0);
   EXPECT_EQ(sum.Type(), "expression");
   EXPECT_EQ(sum.ToString(), "(expr)");
-  EXPECT_THROW(sum.GetDeriv(1.0), std::logic_error);
+  EXPECT_DOUBLE_EQ(sum.GetDeriv(1.0), 1.0);
+  EXPECT_DOUBLE_EQ(sum.GetDeriv(-4.0), 1.0);
 
   const func::TFunction nested = sum + *three;
   EXPECT_DOUBLE_EQ(nested(2.0), 8.0);
+  EXPECT_DOUBLE_EQ(nested.GetDeriv(2.0), 1.0);
 }
 
 TEST(Addition, AddsPowerAndPolynomialFromExample) {
@@ -28,4 +30,6 @@ TEST(Addition, AddsPowerAndPolynomialFromExample) {
   const func::TFunction sum = *f + *g;
   EXPECT_DOUBLE_EQ(sum(1.0), 26.0);
   EXPECT_DOUBLE_EQ(sum(10.0), 15407.0);
+  EXPECT_DOUBLE_EQ(sum.GetDeriv(1.0), 53.0);
+  EXPECT_DOUBLE_EQ(sum.GetDeriv(2.0), 196.0);
 }
