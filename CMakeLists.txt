@@ -30,6 +30,7 @@ add_executable(func_tests
   tests/function_test.cpp
   tests/factory_test.cpp
   tests/ident_test.cpp
+  tests/constant_test.cpp
 )
 target_link_libraries(func_tests PRIVATE func GTest::gmock_main)
 include(GoogleTest)

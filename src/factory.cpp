@@ -1,5 +1,6 @@
 #include "func/factory.hpp"
 
+#include "func/creators/constant.hpp"
 #include "func/creators/ident.hpp"
 
 #include <memory>
@@ -40,6 +41,7 @@ TFunctionPtr TFunctionFactory::CreateWith(const std::string& type,
 
 void TFunctionFactory::RegisterAll() {
   Register("ident", std::make_shared<TIdentCreator>());
+  Register("const", std::make_shared<TConstCreator>());
 }
 
 }  // namespace func
