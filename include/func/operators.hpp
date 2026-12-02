@@ -1,9 +1,9 @@
 #pragma once
 
+#include "func/error.hpp"
 #include "func/function.hpp"
 
 #include <functional>
-#include <stdexcept>
 #include <string>
 #include <utility>
 
@@ -24,7 +24,9 @@ std::pair<TFunction, TFunction> CheckedOperands(const L& lhs, const R& rhs) {
   const TFunction* left = AsFunction(lhs);
   const TFunction* right = AsFunction(rhs);
   if (left == nullptr || right == nullptr) {
-    throw std::logic_error("unsupported operand type");
+    ReportError(
+        "Недопустимый операнд в арифметическом выражении. "
+        "Нужен объект TFunction, а не строка, число или указатель.");
   }
   return {*left, *right};
 }

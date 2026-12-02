@@ -1,4 +1,5 @@
 #include "func/factory.hpp"
+#include "func/operators.hpp"
 
 #include <gtest/gtest.h>
 
@@ -64,4 +65,17 @@ TEST(ErrorMessage, WrongParameterIsPrintedAndThrown) {
   ExpectReported([&] { factory.Create("polynomial", std::vector<double>{}); },
                  "коэффициент");
   ExpectReported([&] { factory.Create("polynomial", 2.0); }, "коэффициент");
+}
+
+TEST(ErrorMessage, BadOperandIsPrintedAndThrown) {
+  const func::TFunctionFactory factory;
+  const auto f = factory.Create("power", 2);
+  const auto g =
+      factory.Create("polynomial", std::vector<double>{7, 0, 3, 15});
+  ExpectReported([&] { (void)(*f + "abc"); }, "операнд");
+  ExpectReported([&] { (void)(*f + 1.0); }, "операнд");
+  ExpectReported([&] { (void)(f + g); }, "операнд");
+  ExpectReported([&] { (void)(*f - "abc"); }, "операнд");
+  ExpectReported([&] { (void)(*f * "abc"); }, "операнд");
+  ExpectReported([&] { (void)(*f / "abc"); }, "операнд");
 }
