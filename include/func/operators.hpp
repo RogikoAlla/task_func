@@ -65,4 +65,11 @@ TFunction operator*(const L& lhs, const R& rhs) {
                          std::multiplies<double>{});
 }
 
+template <class L, class R>
+TFunction operator/(const L& lhs, const R& rhs) {
+  const auto operands = detail::CheckedOperands(lhs, rhs);
+  return detail::Combine(operands.first, operands.second,
+                         std::divides<double>{});
+}
+
 }  // namespace func
