@@ -80,8 +80,12 @@ TFunction operator-(const L& lhs, const R& rhs) {
 template <class L, class R>
 TFunction operator*(const L& lhs, const R& rhs) {
   const auto operands = detail::CheckedOperands(lhs, rhs);
-  return detail::Combine(operands.first, operands.second,
-                         std::multiplies<double>{});
+  const TFunction left = operands.first;
+  const TFunction right = operands.second;
+  return detail::CombineWithDeriv(
+      left, right, std::multiplies<double>{}, [left, right](double x) {
+        return left.GetDeriv(x) * right(x) + left(x) * right.GetDeriv(x);
+      });
 }
 
 template <class L, class R>

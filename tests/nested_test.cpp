@@ -13,7 +13,8 @@ TEST(Nested, MultipliesSumByAnotherFunction) {
   const func::TFunction expr = (*f + *g) * *h;
   EXPECT_DOUBLE_EQ(expr(1.0), 26.0);
   EXPECT_DOUBLE_EQ(expr(2.0), 286.0);
-  EXPECT_THROW(expr.GetDeriv(1.0), std::logic_error);
+  EXPECT_DOUBLE_EQ(expr.GetDeriv(1.0), 79.0);
+  EXPECT_DOUBLE_EQ(expr.GetDeriv(2.0), 535.0);
 }
 
 TEST(Nested, DividesDifferenceByConstant) {
