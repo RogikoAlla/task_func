@@ -29,21 +29,6 @@ std::pair<TFunction, TFunction> CheckedOperands(const L& lhs, const R& rhs) {
   return {*left, *right};
 }
 
-inline TFunction MakeExpression(std::function<double(double)> value) {
-  return TFunction(
-      std::move(value),
-      [](double) -> double {
-        throw std::logic_error("derivative of expression is not available");
-      },
-      [] { return std::string("(expr)"); }, "expression");
-}
-
-template <class Op>
-TFunction Combine(const TFunction& left, const TFunction& right, Op op) {
-  return MakeExpression(
-      [left, right, op](double x) { return op(left(x), right(x)); });
-}
-
 template <class ValueOp>
 TFunction CombineWithDeriv(const TFunction& left, const TFunction& right,
                            ValueOp valueOp,
