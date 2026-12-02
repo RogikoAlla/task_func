@@ -3,6 +3,7 @@
 
 #include <gtest/gtest.h>
 
+#include <cmath>
 #include <functional>
 #include <iostream>
 #include <sstream>
@@ -78,4 +79,22 @@ TEST(ErrorMessage, BadOperandIsPrintedAndThrown) {
   ExpectReported([&] { (void)(*f - "abc"); }, "операнд");
   ExpectReported([&] { (void)(*f * "abc"); }, "операнд");
   ExpectReported([&] { (void)(*f / "abc"); }, "операнд");
+}
+
+TEST(ErrorMessage, DivisionByZeroPrintsWarning) {
+  const func::TFunctionFactory factory;
+  const auto one = factory.Create("const", 1.0);
+  const auto x = factory.Create("ident");
+  const func::TFunction quotient = *one / *x;
+
+  const CerrCapture valueCapture;
+  EXPECT_NO_THROW(quotient(0.0));
+  EXPECT_TRUE(std::isinf(quotient(0.0)));
+  EXPECT_NE(valueCapture.Text().find("Деление на ноль"), std::string::npos);
+
+  const CerrCapture derivCapture;
+  EXPECT_NO_THROW(quotient.GetDeriv(0.0));
+  EXPECT_TRUE(std::isinf(quotient.GetDeriv(0.0)));
+  EXPECT_NE(derivCapture.Text().find("Производная частного"),
+            std::string::npos);
 }

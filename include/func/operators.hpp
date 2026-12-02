@@ -80,12 +80,27 @@ TFunction operator/(const L& lhs, const R& rhs) {
   const auto operands = detail::CheckedOperands(lhs, rhs);
   const TFunction left = operands.first;
   const TFunction right = operands.second;
-  return detail::CombineWithDeriv(
-      left, right, std::divides<double>{}, [left, right](double x) {
+  return TFunction(
+      [left, right](double x) {
         const double denominator = right(x);
-        return (left.GetDeriv(x) * denominator - left(x) * right.GetDeriv(x)) /
+        if (denominator == 0.0) {
+          ReportWarning(
+              "Деление на ноль: знаменатель в этой точке равен нулю.");
+        }
+        return left(x) / denominator;
+      },
+      [left, right](double x) {
+        const double denominator = right(x);
+        if (denominator == 0.0) {
+          ReportWarning(
+              "Производная частного не определена: знаменатель в этой точке "
+              "равен нулю.");
+        }
+        return (left.GetDeriv(x) * denominator -
+                left(x) * right.GetDeriv(x)) /
                (denominator * denominator);
-      });
+      },
+      [] { return std::string("(expr)"); }, "expression");
 }
 
 }  // namespace func
