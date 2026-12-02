@@ -38,13 +38,18 @@ inline TFunction MakeExpression(std::function<double(double)> value) {
       [] { return std::string("(expr)"); }, "expression");
 }
 
+template <class Op>
+TFunction Combine(const TFunction& left, const TFunction& right, Op op) {
+  return MakeExpression(
+      [left, right, op](double x) { return op(left(x), right(x)); });
+}
+
 }  // namespace detail
 
 template <class L, class R>
 TFunction operator+(const L& lhs, const R& rhs) {
-  auto [left, right] = detail::CheckedOperands(lhs, rhs);
-  return detail::MakeExpression(
-      [left, right](double x) { return left(x) + right(x); });
+  const auto operands = detail::CheckedOperands(lhs, rhs);
+  return detail::Combine(operands.first, operands.second, std::plus<double>{});
 }
 
 }  // namespace func
