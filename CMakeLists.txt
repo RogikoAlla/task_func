@@ -44,6 +44,7 @@ add_executable(func_tests
   tests/arithmetic_error_test.cpp
   tests/error_message_test.cpp
   tests/root_test.cpp
+  tests/plot_test.cpp
 )
 target_link_libraries(func_tests PRIVATE func GTest::gmock_main)
 include(GoogleTest)
