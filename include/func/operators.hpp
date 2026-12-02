@@ -44,9 +44,9 @@ TFunction CombineWithDeriv(const TFunction& left, const TFunction& right,
 
 template <class L, class R>
 TFunction operator+(const L& lhs, const R& rhs) {
-  const auto operands = detail::CheckedOperands(lhs, rhs);
-  const TFunction left = operands.first;
-  const TFunction right = operands.second;
+  auto operands = detail::CheckedOperands(lhs, rhs);
+  const TFunction left = std::move(operands.first);
+  const TFunction right = std::move(operands.second);
   return detail::CombineWithDeriv(
       left, right, std::plus<double>{}, [left, right](double x) {
         return left.GetDeriv(x) + right.GetDeriv(x);
@@ -55,9 +55,9 @@ TFunction operator+(const L& lhs, const R& rhs) {
 
 template <class L, class R>
 TFunction operator-(const L& lhs, const R& rhs) {
-  const auto operands = detail::CheckedOperands(lhs, rhs);
-  const TFunction left = operands.first;
-  const TFunction right = operands.second;
+  auto operands = detail::CheckedOperands(lhs, rhs);
+  const TFunction left = std::move(operands.first);
+  const TFunction right = std::move(operands.second);
   return detail::CombineWithDeriv(
       left, right, std::minus<double>{}, [left, right](double x) {
         return left.GetDeriv(x) - right.GetDeriv(x);
@@ -66,9 +66,9 @@ TFunction operator-(const L& lhs, const R& rhs) {
 
 template <class L, class R>
 TFunction operator*(const L& lhs, const R& rhs) {
-  const auto operands = detail::CheckedOperands(lhs, rhs);
-  const TFunction left = operands.first;
-  const TFunction right = operands.second;
+  auto operands = detail::CheckedOperands(lhs, rhs);
+  const TFunction left = std::move(operands.first);
+  const TFunction right = std::move(operands.second);
   return detail::CombineWithDeriv(
       left, right, std::multiplies<double>{}, [left, right](double x) {
         return left.GetDeriv(x) * right(x) + left(x) * right.GetDeriv(x);
@@ -77,9 +77,9 @@ TFunction operator*(const L& lhs, const R& rhs) {
 
 template <class L, class R>
 TFunction operator/(const L& lhs, const R& rhs) {
-  const auto operands = detail::CheckedOperands(lhs, rhs);
-  const TFunction left = operands.first;
-  const TFunction right = operands.second;
+  auto operands = detail::CheckedOperands(lhs, rhs);
+  const TFunction left = std::move(operands.first);
+  const TFunction right = std::move(operands.second);
   return TFunction(
       [left, right](double x) {
         const double denominator = right(x);

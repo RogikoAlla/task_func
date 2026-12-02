@@ -23,7 +23,11 @@ const T& ParamAs(const TParam& param, const std::string& message) {
 
 class ICreator {
  public:
+  ICreator() = default;
   virtual ~ICreator() = default;
+  ICreator(const ICreator&) = delete;
+  ICreator& operator=(const ICreator&) = delete;
+
   virtual TFunctionPtr Create(const TParam& param) const = 0;
 };
 

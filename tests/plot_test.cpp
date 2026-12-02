@@ -4,6 +4,7 @@
 
 #include <gtest/gtest.h>
 
+#include <cstdio>
 #include <fstream>
 #include <iostream>
 #include <limits>
@@ -114,6 +115,13 @@ TEST(Plot, RejectsBadArgumentsWithWarning) {
                std::logic_error);
   EXPECT_THROW(func::PlotSvg(*f, 0.0, 1.0, 2, "missing_dir/plot.svg"),
                std::logic_error);
+  EXPECT_THROW(func::PlotSvg(*f, std::numeric_limits<double>::quiet_NaN(), 1.0,
+                             2, "plot_bad.svg"),
+               std::logic_error);
+  EXPECT_THROW(
+      func::PlotSvg(*f, 0.0, 1.0, 2, "plot_bad.svg",
+                    std::numeric_limits<double>::infinity()),
+      std::logic_error);
   EXPECT_NE(capture.Text().find("Предупреждение"), std::string::npos);
   EXPECT_EQ(std::ifstream("plot_bad.svg").good(), false);
 }
