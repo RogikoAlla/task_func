@@ -2,10 +2,12 @@
 
 #include <gtest/gtest.h>
 
+#include <functional>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 namespace {
 
@@ -36,4 +38,30 @@ TEST(ErrorMessage, UnknownTypeIsPrintedAndThrown) {
     EXPECT_NE(capture.Text().find("Предупреждение"), std::string::npos);
     EXPECT_NE(capture.Text().find(text), std::string::npos);
   }
+}
+
+void ExpectReported(const std::function<void()>& action, const std::string& part) {
+  const CerrCapture capture;
+  bool threw = false;
+  try {
+    action();
+  } catch (const std::logic_error& error) {
+    threw = true;
+    const std::string text = error.what();
+    EXPECT_NE(text.find(part), std::string::npos);
+    EXPECT_NE(capture.Text().find("Предупреждение"), std::string::npos);
+    EXPECT_NE(capture.Text().find(text), std::string::npos);
+  }
+  EXPECT_TRUE(threw);
+}
+
+TEST(ErrorMessage, WrongParameterIsPrintedAndThrown) {
+  const func::TFunctionFactory factory;
+  ExpectReported([&] { factory.Create("ident", 1.0); }, "ident");
+  ExpectReported([&] { factory.Create("exp", 1.0); }, "exp");
+  ExpectReported([&] { factory.Create("const"); }, "const");
+  ExpectReported([&] { factory.Create("power"); }, "power");
+  ExpectReported([&] { factory.Create("polynomial", std::vector<double>{}); },
+                 "коэффициент");
+  ExpectReported([&] { factory.Create("polynomial", 2.0); }, "коэффициент");
 }
