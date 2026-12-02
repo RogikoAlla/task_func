@@ -1,6 +1,7 @@
 #pragma once
 
 #include <functional>
+#include <memory>
 #include <string>
 #include <utility>
 
@@ -40,5 +41,7 @@ inline double TFunction::GetDeriv(double x) const { return deriv_(x); }
 inline std::string TFunction::ToString() const { return toString_(); }
 
 inline const std::string& TFunction::Type() const { return type_; }
+
+using TFunctionPtr = std::shared_ptr<TFunction>;
 
 }  // namespace func

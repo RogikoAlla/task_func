@@ -1,0 +1,40 @@
+#include "func/factory.hpp"
+
+#include <stdexcept>
+#include <utility>
+
+namespace func {
+
+TFunctionFactory::TFunctionFactory() { RegisterAll(); }
+
+void TFunctionFactory::Register(const std::string& type,
+                                std::shared_ptr<ICreator> creator) {
+  creators_[type] = std::move(creator);
+}
+
+TFunctionPtr TFunctionFactory::Create(const std::string& type) const {
+  return CreateWith(type, std::monostate{});
+}
+
+TFunctionPtr TFunctionFactory::Create(const std::string& type,
+                                      double param) const {
+  return CreateWith(type, param);
+}
+
+TFunctionPtr TFunctionFactory::Create(
+    const std::string& type, std::vector<double> coefficients) const {
+  return CreateWith(type, std::move(coefficients));
+}
+
+TFunctionPtr TFunctionFactory::CreateWith(const std::string& type,
+                                          const TParam& param) const {
+  const auto found = creators_.find(type);
+  if (found == creators_.end()) {
+    throw std::logic_error("unknown function type");
+  }
+  return found->second->Create(param);
+}
+
+void TFunctionFactory::RegisterAll() {}
+
+}  // namespace func
