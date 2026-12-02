@@ -25,7 +25,10 @@ set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
 enable_testing()
-add_executable(func_tests tests/smoke_test.cpp)
+add_executable(func_tests
+  tests/smoke_test.cpp
+  tests/function_test.cpp
+)
 target_link_libraries(func_tests PRIVATE func GTest::gmock_main)
 include(GoogleTest)
 gtest_discover_tests(func_tests)
