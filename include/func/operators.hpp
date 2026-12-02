@@ -91,8 +91,14 @@ TFunction operator*(const L& lhs, const R& rhs) {
 template <class L, class R>
 TFunction operator/(const L& lhs, const R& rhs) {
   const auto operands = detail::CheckedOperands(lhs, rhs);
-  return detail::Combine(operands.first, operands.second,
-                         std::divides<double>{});
+  const TFunction left = operands.first;
+  const TFunction right = operands.second;
+  return detail::CombineWithDeriv(
+      left, right, std::divides<double>{}, [left, right](double x) {
+        const double denominator = right(x);
+        return (left.GetDeriv(x) * denominator - left(x) * right.GetDeriv(x)) /
+               (denominator * denominator);
+      });
 }
 
 }  // namespace func

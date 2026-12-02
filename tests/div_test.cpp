@@ -12,7 +12,7 @@ TEST(Division, DividesPointwise) {
   const func::TFunction quotient = *eight / *two;
   EXPECT_DOUBLE_EQ(quotient(0.0), 4.0);
   EXPECT_DOUBLE_EQ(quotient(5.0), 4.0);
-  EXPECT_THROW(quotient.GetDeriv(1.0), std::logic_error);
+  EXPECT_DOUBLE_EQ(quotient.GetDeriv(1.0), 0.0);
 }
 
 TEST(Division, ZeroDenominatorIsNotAnException) {
@@ -23,4 +23,7 @@ TEST(Division, ZeroDenominatorIsNotAnException) {
   EXPECT_NO_THROW(quotient(0.0));
   EXPECT_TRUE(std::isinf(quotient(0.0)));
   EXPECT_DOUBLE_EQ(quotient(2.0), 0.5);
+  EXPECT_NO_THROW(quotient.GetDeriv(0.0));
+  EXPECT_TRUE(std::isinf(quotient.GetDeriv(0.0)));
+  EXPECT_DOUBLE_EQ(quotient.GetDeriv(2.0), -0.25);
 }
