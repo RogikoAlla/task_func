@@ -1,9 +1,11 @@
 #include "func/factory.hpp"
+#include "func/function.hpp"
 #include "func/plot.hpp"
 
 #include <gtest/gtest.h>
 
 #include <fstream>
+#include <limits>
 #include <string>
 
 namespace {
@@ -34,4 +36,38 @@ TEST(Plot, WritesDeterministicLineForIdentity) {
 
   std::remove("plot_ident.svg");
   std::remove("plot_ident_again.svg");
+}
+
+TEST(Plot, SplitsLineAroundNonFiniteValue) {
+  const func::TFunction broken(
+      [](double x) {
+        return x == 0.0 ? std::numeric_limits<double>::infinity() : x;
+      },
+      [](double) { return 0.0; }, [] { return std::string("broken"); },
+      "expression");
+  func::PlotSvg(broken, -1.0, 1.0, 5, "plot_broken.svg", 10.0, 200, 200);
+  const std::string text = ReadFile("plot_broken.svg");
+
+  EXPECT_NE(
+      text.find("points=\"40.000000,160.000000 70.000000,130.000000\""),
+      std::string::npos);
+  EXPECT_NE(text.find("points=\"130.000000,70.000000 160.000000,40.000000\""),
+            std::string::npos);
+  EXPECT_NE(text.find("polyline"), text.rfind("polyline"));
+
+  std::remove("plot_broken.svg");
+}
+
+TEST(Plot, DropsValuesAboveThresholdFromRange) {
+  const func::TFunction spike(
+      [](double x) { return x == 2.0 ? 100.0 : 0.0; }, [](double) { return 0.0; },
+      [] { return std::string("spike"); }, "expression");
+  func::PlotSvg(spike, 0.0, 3.0, 4, "plot_spike.svg", 10.0, 200, 200);
+  const std::string text = ReadFile("plot_spike.svg");
+
+  EXPECT_NE(text.find("points=\"40.000000,100.000000 80.000000,100.000000\""),
+            std::string::npos);
+  EXPECT_EQ(text.find("160.000000"), std::string::npos);
+
+  std::remove("plot_spike.svg");
 }

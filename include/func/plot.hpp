@@ -3,6 +3,7 @@
 #include "func/error.hpp"
 #include "func/function.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <fstream>
 #include <iomanip>
@@ -33,29 +34,34 @@ inline void PlotSvg(const TFunction& function, double a, double b,
   struct Sample {
     double x;
     double y;
+    bool drawable;
   };
   std::vector<Sample> samples;
   samples.reserve(static_cast<std::size_t>(pointCount));
   double yMin = 0.0;
   double yMax = 0.0;
+  bool hasDrawable = false;
   for (int i = 0; i < pointCount; ++i) {
     const double x =
         a + (b - a) * static_cast<double>(i) / static_cast<double>(pointCount - 1);
     const double y = function(x);
-    if (!std::isfinite(y) || std::abs(y) > threshold) {
-      ReportError(
-          "В выборке есть значение, через которое нельзя провести линию.");
+    const bool drawable = std::isfinite(y) && std::abs(y) <= threshold;
+    if (drawable) {
+      if (!hasDrawable) {
+        yMin = y;
+        yMax = y;
+        hasDrawable = true;
+      } else {
+        yMin = std::min(yMin, y);
+        yMax = std::max(yMax, y);
+      }
     }
-    if (samples.empty()) {
-      yMin = y;
-      yMax = y;
-    } else {
-      yMin = std::min(yMin, y);
-      yMax = std::max(yMax, y);
-    }
-    samples.push_back(Sample{x, y});
+    samples.push_back(Sample{x, y, drawable});
   }
-  if (yMin == yMax) {
+  if (!hasDrawable) {
+    yMin = -1.0;
+    yMax = 1.0;
+  } else if (yMin == yMax) {
     yMin -= 1.0;
     yMax += 1.0;
   }
@@ -84,14 +90,28 @@ inline void PlotSvg(const TFunction& function, double a, double b,
       << height << "\">\n";
   svg << "<rect x=\"0\" y=\"0\" width=\"" << width << "\" height=\"" << height
       << "\" fill=\"#ffffff\"/>\n";
-  svg << "<polyline fill=\"none\" stroke=\"#000000\" stroke-width=\"1\" points=\"";
-  for (std::size_t i = 0; i < samples.size(); ++i) {
-    if (i > 0) {
-      svg << ' ';
+  std::size_t runStart = 0;
+  while (runStart < samples.size()) {
+    while (runStart < samples.size() && !samples[runStart].drawable) {
+      ++runStart;
     }
-    svg << format(mapX(samples[i].x)) << ',' << format(mapY(samples[i].y));
+    std::size_t runEnd = runStart;
+    while (runEnd < samples.size() && samples[runEnd].drawable) {
+      ++runEnd;
+    }
+    if (runEnd - runStart >= 2) {
+      svg << "<polyline fill=\"none\" stroke=\"#000000\" stroke-width=\"1\" points=\"";
+      for (std::size_t i = runStart; i < runEnd; ++i) {
+        if (i > runStart) {
+          svg << ' ';
+        }
+        svg << format(mapX(samples[i].x)) << ',' << format(mapY(samples[i].y));
+      }
+      svg << "\"/>\n";
+    }
+    runStart = runEnd;
   }
-  svg << "\"/>\n</svg>\n";
+  svg << "</svg>\n";
 
   std::ofstream out(path, std::ios::binary);
   if (!out) {
