@@ -1,6 +1,7 @@
 #include "func/factory.hpp"
 
 #include "func/creators/constant.hpp"
+#include "func/creators/exponential.hpp"
 #include "func/creators/ident.hpp"
 #include "func/creators/power.hpp"
 
@@ -44,6 +45,7 @@ void TFunctionFactory::RegisterAll() {
   Register("ident", std::make_shared<TIdentCreator>());
   Register("const", std::make_shared<TConstCreator>());
   Register("power", std::make_shared<TPowerCreator>());
+  Register("exp", std::make_shared<TExpCreator>());
 }
 
 }  // namespace func
