@@ -34,6 +34,7 @@ add_executable(func_tests
   tests/power_test.cpp
   tests/exponential_test.cpp
   tests/polynomial_test.cpp
+  tests/example_test.cpp
 )
 target_link_libraries(func_tests PRIVATE func GTest::gmock_main)
 include(GoogleTest)
