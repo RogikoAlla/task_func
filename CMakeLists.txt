@@ -29,6 +29,7 @@ add_executable(func_tests
   tests/smoke_test.cpp
   tests/function_test.cpp
   tests/factory_test.cpp
+  tests/ident_test.cpp
 )
 target_link_libraries(func_tests PRIVATE func GTest::gmock_main)
 include(GoogleTest)
