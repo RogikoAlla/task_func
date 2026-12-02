@@ -35,6 +35,12 @@ add_executable(func_tests
   tests/exponential_test.cpp
   tests/polynomial_test.cpp
   tests/example_test.cpp
+  tests/add_test.cpp
+  tests/sub_test.cpp
+  tests/mul_test.cpp
+  tests/div_test.cpp
+  tests/nested_test.cpp
+  tests/arithmetic_error_test.cpp
 )
 target_link_libraries(func_tests PRIVATE func GTest::gmock_main)
 include(GoogleTest)
