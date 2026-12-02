@@ -14,3 +14,18 @@ if(MSVC)
 else()
   target_compile_options(func INTERFACE -Wall -Wextra -Wpedantic)
 endif()
+
+include(FetchContent)
+FetchContent_Declare(
+  googletest
+  URL https://github.com/google/googletest/archive/refs/tags/v1.14.0.zip
+  DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+)
+set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(googletest)
+
+enable_testing()
+add_executable(func_tests tests/smoke_test.cpp)
+target_link_libraries(func_tests PRIVATE func GTest::gmock_main)
+include(GoogleTest)
+gtest_discover_tests(func_tests)
