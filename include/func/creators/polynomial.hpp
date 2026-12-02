@@ -5,7 +5,6 @@
 
 #include <cstddef>
 #include <memory>
-#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -42,9 +41,11 @@ inline std::string FormatPolynomial(const std::vector<double>& coeffs) {
 class TPolynomialCreator : public ICreator {
  public:
   TFunctionPtr Create(const TParam& param) const override {
-    const std::vector<double> coeffs = ParamAs<std::vector<double>>(param);
+    const std::vector<double> coeffs = ParamAs<std::vector<double>>(
+        param,
+        "Полиному polynomial нужен список коэффициентов, начиная со свободного члена.");
     if (coeffs.empty()) {
-      throw std::logic_error("invalid parameter");
+      ReportError("У полинома не заданы коэффициенты.");
     }
     std::vector<double> derivCoeffs;
     derivCoeffs.reserve(coeffs.size() - 1);

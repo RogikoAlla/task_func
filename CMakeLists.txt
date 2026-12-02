@@ -10,9 +10,10 @@ target_include_directories(func PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(func PUBLIC cxx_std_17)
 
 if(MSVC)
-  target_compile_options(func PUBLIC /W4 /permissive-)
+  target_compile_options(func PUBLIC /W4 /permissive- /utf-8)
 else()
-  target_compile_options(func PUBLIC -Wall -Wextra -Wpedantic)
+  target_compile_options(func PUBLIC -Wall -Wextra -Wpedantic
+                                     -finput-charset=UTF-8 -fexec-charset=UTF-8)
 endif()
 
 include(FetchContent)
@@ -41,6 +42,7 @@ add_executable(func_tests
   tests/div_test.cpp
   tests/nested_test.cpp
   tests/arithmetic_error_test.cpp
+  tests/error_message_test.cpp
 )
 target_link_libraries(func_tests PRIVATE func GTest::gmock_main)
 include(GoogleTest)

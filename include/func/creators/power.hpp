@@ -12,7 +12,8 @@ namespace func {
 class TPowerCreator : public ICreator {
  public:
   TFunctionPtr Create(const TParam& param) const override {
-    const double exponent = ParamAs<double>(param);
+    const double exponent = ParamAs<double>(
+        param, "Степенной функции power нужен числовой показатель.");
     return std::make_shared<TFunction>(
         [exponent](double x) { return std::pow(x, exponent); },
         [exponent](double x) {

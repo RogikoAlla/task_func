@@ -1,9 +1,10 @@
 #pragma once
 
+#include "func/error.hpp"
 #include "func/function.hpp"
 
 #include <memory>
-#include <stdexcept>
+#include <string>
 #include <variant>
 #include <vector>
 
@@ -12,10 +13,10 @@ namespace func {
 using TParam = std::variant<std::monostate, double, std::vector<double>>;
 
 template <class T>
-const T& ParamAs(const TParam& param) {
+const T& ParamAs(const TParam& param, const std::string& message) {
   const T* value = std::get_if<T>(&param);
   if (value == nullptr) {
-    throw std::logic_error("invalid parameter");
+    ReportError(message);
   }
   return *value;
 }

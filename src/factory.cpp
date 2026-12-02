@@ -1,5 +1,6 @@
 #include "func/factory.hpp"
 
+#include "func/error.hpp"
 #include "func/creators/constant.hpp"
 #include "func/creators/exponential.hpp"
 #include "func/creators/ident.hpp"
@@ -7,7 +8,7 @@
 #include "func/creators/power.hpp"
 
 #include <memory>
-#include <stdexcept>
+#include <string>
 #include <utility>
 
 namespace func {
@@ -37,7 +38,8 @@ TFunctionPtr TFunctionFactory::CreateWith(const std::string& type,
                                           const TParam& param) const {
   const auto found = creators_.find(type);
   if (found == creators_.end()) {
-    throw std::logic_error("unknown function type");
+    ReportError("Неизвестный тип функции \"" + type +
+                "\". Допустимы ident, const, power, exp и polynomial.");
   }
   return found->second->Create(param);
 }
