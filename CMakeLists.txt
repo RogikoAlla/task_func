@@ -5,14 +5,14 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_library(func INTERFACE)
-target_include_directories(func INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
-target_compile_features(func INTERFACE cxx_std_17)
+add_library(func src/factory.cpp)
+target_include_directories(func PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_features(func PUBLIC cxx_std_17)
 
 if(MSVC)
-  target_compile_options(func INTERFACE /W4 /permissive-)
+  target_compile_options(func PUBLIC /W4 /permissive-)
 else()
-  target_compile_options(func INTERFACE -Wall -Wextra -Wpedantic)
+  target_compile_options(func PUBLIC -Wall -Wextra -Wpedantic)
 endif()
 
 include(FetchContent)
@@ -25,7 +25,17 @@ set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
 enable_testing()
-add_executable(func_tests tests/smoke_test.cpp)
+add_executable(func_tests
+  tests/smoke_test.cpp
+  tests/function_test.cpp
+  tests/factory_test.cpp
+  tests/ident_test.cpp
+  tests/constant_test.cpp
+  tests/power_test.cpp
+  tests/exponential_test.cpp
+  tests/polynomial_test.cpp
+  tests/example_test.cpp
+)
 target_link_libraries(func_tests PRIVATE func GTest::gmock_main)
 include(GoogleTest)
 gtest_discover_tests(func_tests)
