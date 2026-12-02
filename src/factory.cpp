@@ -3,6 +3,7 @@
 #include "func/creators/constant.hpp"
 #include "func/creators/exponential.hpp"
 #include "func/creators/ident.hpp"
+#include "func/creators/polynomial.hpp"
 #include "func/creators/power.hpp"
 
 #include <memory>
@@ -46,6 +47,7 @@ void TFunctionFactory::RegisterAll() {
   Register("const", std::make_shared<TConstCreator>());
   Register("power", std::make_shared<TPowerCreator>());
   Register("exp", std::make_shared<TExpCreator>());
+  Register("polynomial", std::make_shared<TPolynomialCreator>());
 }
 
 }  // namespace func
