@@ -5,10 +5,25 @@
 #include <gtest/gtest.h>
 
 #include <fstream>
+#include <iostream>
 #include <limits>
+#include <sstream>
+#include <stdexcept>
 #include <string>
 
 namespace {
+
+class CerrCapture {
+ public:
+  CerrCapture() : old_(std::cerr.rdbuf(stream_.rdbuf())) {}
+  ~CerrCapture() { std::cerr.rdbuf(old_); }
+
+  std::string Text() const { return stream_.str(); }
+
+ private:
+  std::ostringstream stream_;
+  std::streambuf* old_;
+};
 
 std::string ReadFile(const std::string& path) {
   std::ifstream in(path, std::ios::binary);
@@ -70,4 +85,35 @@ TEST(Plot, DropsValuesAboveThresholdFromRange) {
   EXPECT_EQ(text.find("160.000000"), std::string::npos);
 
   std::remove("plot_spike.svg");
+}
+
+TEST(Plot, WritesFrameWhenNothingIsDrawable) {
+  const func::TFunction empty(
+      [](double) { return std::numeric_limits<double>::quiet_NaN(); },
+      [](double) { return 0.0; }, [] { return std::string("empty"); },
+      "expression");
+  func::PlotSvg(empty, -1.0, 1.0, 4, "plot_empty.svg");
+  const std::string text = ReadFile("plot_empty.svg");
+
+  EXPECT_NE(text.find("<rect "), std::string::npos);
+  EXPECT_EQ(text.find("polyline"), std::string::npos);
+
+  std::remove("plot_empty.svg");
+}
+
+TEST(Plot, RejectsBadArgumentsWithWarning) {
+  const func::TFunctionFactory factory;
+  const auto f = factory.Create("ident");
+  const CerrCapture capture;
+
+  EXPECT_THROW(func::PlotSvg(*f, 0.0, 1.0, 1, "plot_bad.svg"), std::logic_error);
+  EXPECT_THROW(func::PlotSvg(*f, 1.0, 1.0, 2, "plot_bad.svg"), std::logic_error);
+  EXPECT_THROW(func::PlotSvg(*f, 0.0, 1.0, 2, "plot_bad.svg", -1.0),
+               std::logic_error);
+  EXPECT_THROW(func::PlotSvg(*f, 0.0, 1.0, 2, "plot_bad.svg", 1.0, 80, 200),
+               std::logic_error);
+  EXPECT_THROW(func::PlotSvg(*f, 0.0, 1.0, 2, "missing_dir/plot.svg"),
+               std::logic_error);
+  EXPECT_NE(capture.Text().find("Предупреждение"), std::string::npos);
+  EXPECT_EQ(std::ifstream("plot_bad.svg").good(), false);
 }
