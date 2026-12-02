@@ -1,0 +1,31 @@
+cmake_minimum_required(VERSION 3.16)
+project(func LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_library(func INTERFACE)
+target_include_directories(func INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_features(func INTERFACE cxx_std_17)
+
+if(MSVC)
+  target_compile_options(func INTERFACE /W4 /permissive-)
+else()
+  target_compile_options(func INTERFACE -Wall -Wextra -Wpedantic)
+endif()
+
+include(FetchContent)
+FetchContent_Declare(
+  googletest
+  URL https://github.com/google/googletest/archive/refs/tags/v1.14.0.zip
+  DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+)
+set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(googletest)
+
+enable_testing()
+add_executable(func_tests tests/smoke_test.cpp)
+target_link_libraries(func_tests PRIVATE func GTest::gmock_main)
+include(GoogleTest)
+gtest_discover_tests(func_tests)
