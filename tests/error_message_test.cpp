@@ -13,11 +13,15 @@
 
 namespace {
 
+// На время жизни объекта перехватывает вывод в std::cerr.
 class CerrCapture {
  public:
+  // Подменяет буфер cerr на свой поток.
   CerrCapture() : old_(std::cerr.rdbuf(stream_.rdbuf())) {}
+  // Возвращает прежний буфер cerr.
   ~CerrCapture() { std::cerr.rdbuf(old_); }
 
+  // Текст, который успели напечатать в cerr.
   std::string Text() const { return stream_.str(); }
 
  private:
@@ -27,6 +31,7 @@ class CerrCapture {
 
 }  // namespace
 
+// Неизвестное имя печатает предупреждение и бросает исключение с тем же текстом.
 TEST(ErrorMessage, UnknownTypeIsPrintedAndThrown) {
   const func::TFunctionFactory factory;
   const CerrCapture capture;
@@ -42,6 +47,7 @@ TEST(ErrorMessage, UnknownTypeIsPrintedAndThrown) {
   }
 }
 
+// Проверяет, что вызов бросил исключение, а на экране есть предупреждение и кусок текста.
 void ExpectReported(const std::function<void()>& action, const std::string& part) {
   const CerrCapture capture;
   bool threw = false;
@@ -57,6 +63,7 @@ void ExpectReported(const std::function<void()>& action, const std::string& part
   EXPECT_TRUE(threw);
 }
 
+// Неверный параметр каждого вида печатается и бросает исключение.
 TEST(ErrorMessage, WrongParameterIsPrintedAndThrown) {
   const func::TFunctionFactory factory;
   ExpectReported([&] { factory.Create("ident", 1.0); }, "ident");
@@ -68,6 +75,7 @@ TEST(ErrorMessage, WrongParameterIsPrintedAndThrown) {
   ExpectReported([&] { factory.Create("polynomial", 2.0); }, "коэффициент");
 }
 
+// Плохой операнд арифметики печатается и бросает исключение.
 TEST(ErrorMessage, BadOperandIsPrintedAndThrown) {
   const func::TFunctionFactory factory;
   const auto f = factory.Create("power", 2);
@@ -81,6 +89,7 @@ TEST(ErrorMessage, BadOperandIsPrintedAndThrown) {
   ExpectReported([&] { (void)(*f / "abc"); }, "операнд");
 }
 
+// Деление на ноль и его производная только печатают предупреждение.
 TEST(ErrorMessage, DivisionByZeroPrintsWarning) {
   const func::TFunctionFactory factory;
   const auto one = factory.Create("const", 1.0);

@@ -5,6 +5,7 @@
 
 #include <vector>
 
+// Вложенное (f + g) * x: значение и производная.
 TEST(Nested, MultipliesSumByAnotherFunction) {
   const func::TFunctionFactory factory;
   const auto f = factory.Create("power", 2);
@@ -17,6 +18,7 @@ TEST(Nested, MultipliesSumByAnotherFunction) {
   EXPECT_DOUBLE_EQ(expr.GetDeriv(2.0), 535.0);
 }
 
+// (x - 1) / 2 имеет производную 0.5.
 TEST(Nested, DividesDifferenceByConstant) {
   const func::TFunctionFactory factory;
   const auto x = factory.Create("ident");
@@ -29,6 +31,7 @@ TEST(Nested, DividesDifferenceByConstant) {
   EXPECT_DOUBLE_EQ(expr.GetDeriv(5.0), 0.5);
 }
 
+// (x + 1)(x + 2) в точке 3: значение 20, производная 9.
 TEST(Nested, DifferentiatesProductOfSums) {
   const func::TFunctionFactory factory;
   const auto x = factory.Create("ident");

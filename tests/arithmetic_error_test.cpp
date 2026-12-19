@@ -5,6 +5,7 @@
 
 #include <vector>
 
+// Строка, голое число и указатель без разыменования дают исключение.
 TEST(ArithmeticErrors, RejectsUnsupportedTypes) {
   const func::TFunctionFactory factory;
   const auto f = factory.Create("power", 2);

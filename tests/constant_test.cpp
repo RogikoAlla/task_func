@@ -2,6 +2,7 @@
 
 #include <gtest/gtest.h>
 
+// Константа не зависит от x, производная 0, целое печатается без дроби.
 TEST(Constant, ValueDerivativeAndString) {
   const func::TFunctionFactory factory;
   const func::TFunctionPtr whole = factory.Create("const", 5.0);
@@ -16,6 +17,7 @@ TEST(Constant, ValueDerivativeAndString) {
   EXPECT_EQ(fractional->ToString(), "-2.500000");
 }
 
+// const без числа или со списком даёт исключение.
 TEST(Constant, RejectsMissingParameter) {
   const func::TFunctionFactory factory;
   EXPECT_THROW(factory.Create("const"), std::logic_error);

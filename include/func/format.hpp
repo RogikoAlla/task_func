@@ -6,6 +6,7 @@
 
 namespace func {
 
+// Печатает число для ToString: целое без дробной части, иначе 6 знаков.
 inline std::string FormatNumber(double value) {
   if (std::isfinite(value) && std::abs(value) <= 1e15 &&
       std::floor(value) == value) {

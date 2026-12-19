@@ -3,6 +3,7 @@
 
 #include <gtest/gtest.h>
 
+// Разность x^2 - 1 и её производная 2x.
 TEST(Subtraction, SubtractsPointwise) {
   const func::TFunctionFactory factory;
   const auto square = factory.Create("power", 2);
