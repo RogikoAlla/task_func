@@ -8,12 +8,14 @@
 
 namespace {
 
+// Подставной создатель: тест проверяет, что фабрика вызывает Register.
 class MockCreator : public func::ICreator {
  public:
   MOCK_METHOD(func::TFunctionPtr, Create, (const func::TParam&),
               (const, override));
 };
 
+// Собирает константу, которую вернёт подставной создатель.
 func::TFunctionPtr MakeConstant(double value) {
   return std::make_shared<func::TFunction>(
       [value](double) { return value; }, [](double) { return 0.0; },
@@ -22,6 +24,7 @@ func::TFunctionPtr MakeConstant(double value) {
 
 }  // namespace
 
+// Неизвестное имя бросает исключение при любом виде Create.
 TEST(Factory, UnknownTypeThrows) {
   const func::TFunctionFactory factory;
   EXPECT_THROW(factory.Create("missing"), std::logic_error);
@@ -30,6 +33,7 @@ TEST(Factory, UnknownTypeThrows) {
                std::logic_error);
 }
 
+// Фабрика вызывает зарегистрированного создателя и отдаёт его результат.
 TEST(Factory, CallsRegisteredCreator) {
   func::TFunctionFactory factory;
   auto creator = std::make_shared<MockCreator>();

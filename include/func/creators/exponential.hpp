@@ -8,8 +8,10 @@
 
 namespace func {
 
+// Создатель экспоненты f(x) = e^x.
 class TExpCreator : public ICreator {
  public:
+  // Параметра быть не должно. Производная совпадает со значением.
   TFunctionPtr Create(const TParam& param) const override {
     ParamAs<std::monostate>(param,
                             "Экспонента exp не принимает параметр.");

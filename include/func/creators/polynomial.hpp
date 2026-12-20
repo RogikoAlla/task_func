@@ -11,6 +11,7 @@
 namespace func {
 namespace detail {
 
+// Считает полином схемой Горнера. coeffs[0] — свободный член.
 inline double Horner(const std::vector<double>& coeffs, double x) {
   double result = 0.0;
   for (std::size_t i = coeffs.size(); i > 0; --i) {
@@ -19,6 +20,7 @@ inline double Horner(const std::vector<double>& coeffs, double x) {
   return result;
 }
 
+// Собирает строку вида "7 + 0*x + 3*x^2 + 15*x^3".
 inline std::string FormatPolynomial(const std::vector<double>& coeffs) {
   std::string result;
   for (std::size_t i = 0; i < coeffs.size(); ++i) {
@@ -38,8 +40,10 @@ inline std::string FormatPolynomial(const std::vector<double>& coeffs) {
 
 }  // namespace detail
 
+// Создатель полинома. Коэффициенты идут от свободного члена к старшей степени.
 class TPolynomialCreator : public ICreator {
  public:
+  // Пустой список коэффициентов запрещён. Производная — коэффициенты i * a[i].
   TFunctionPtr Create(const TParam& param) const override {
     const std::vector<double> coeffs = ParamAs<std::vector<double>>(
         param,

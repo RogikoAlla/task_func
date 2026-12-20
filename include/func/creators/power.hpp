@@ -9,8 +9,10 @@
 
 namespace func {
 
+// Создатель степени f(x) = x^exponent.
 class TPowerCreator : public ICreator {
  public:
+  // Нужен числовой показатель. Производная: exponent * x^(exponent - 1).
   TFunctionPtr Create(const TParam& param) const override {
     const double exponent = ParamAs<double>(
         param, "Степенной функции power нужен числовой показатель.");

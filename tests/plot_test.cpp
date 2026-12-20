@@ -14,11 +14,15 @@
 
 namespace {
 
+// На время жизни объекта перехватывает вывод в std::cerr.
 class CerrCapture {
  public:
+  // Подменяет буфер cerr на свой поток.
   CerrCapture() : old_(std::cerr.rdbuf(stream_.rdbuf())) {}
+  // Возвращает прежний буфер cerr.
   ~CerrCapture() { std::cerr.rdbuf(old_); }
 
+  // Текст, который успели напечатать в cerr.
   std::string Text() const { return stream_.str(); }
 
  private:
@@ -26,6 +30,7 @@ class CerrCapture {
   std::streambuf* old_;
 };
 
+// Читает файл целиком, без преобразования переводов строки.
 std::string ReadFile(const std::string& path) {
   std::ifstream in(path, std::ios::binary);
   return std::string(std::istreambuf_iterator<char>(in), {});
@@ -33,6 +38,7 @@ std::string ReadFile(const std::string& path) {
 
 }  // namespace
 
+// График ident совпадает при повторной записи и содержит оси с числами.
 TEST(Plot, WritesDeterministicLineForIdentity) {
   const func::TFunctionFactory factory;
   const auto f = factory.Create("ident");
@@ -49,11 +55,15 @@ TEST(Plot, WritesDeterministicLineForIdentity) {
           "points=\"40.000000,160.000000 100.000000,100.000000 160.000000,40.000000\""),
       std::string::npos);
   EXPECT_EQ(first.find("polyline"), first.rfind("polyline"));
+  EXPECT_NE(first.find("<line "), std::string::npos);
+  EXPECT_NE(first.find(">0<"), std::string::npos);
+  EXPECT_NE(first.find(">2<"), std::string::npos);
 
   std::remove("plot_ident.svg");
   std::remove("plot_ident_again.svg");
 }
 
+// Бесконечность в середине выборки даёт две отдельные ломаные.
 TEST(Plot, SplitsLineAroundNonFiniteValue) {
   const func::TFunction broken(
       [](double x) {
@@ -74,6 +84,7 @@ TEST(Plot, SplitsLineAroundNonFiniteValue) {
   std::remove("plot_broken.svg");
 }
 
+// Выброс выше порога не попадает в линию и не задаёт масштаб.
 TEST(Plot, DropsValuesAboveThresholdFromRange) {
   const func::TFunction spike(
       [](double x) { return x == 2.0 ? 100.0 : 0.0; }, [](double) { return 0.0; },
@@ -83,11 +94,12 @@ TEST(Plot, DropsValuesAboveThresholdFromRange) {
 
   EXPECT_NE(text.find("points=\"40.000000,100.000000 80.000000,100.000000\""),
             std::string::npos);
-  EXPECT_EQ(text.find("160.000000"), std::string::npos);
+  EXPECT_EQ(text.find("<polyline"), text.rfind("<polyline"));
 
   std::remove("plot_spike.svg");
 }
 
+// Если рисовать нечего, остаётся рамка без ломаной.
 TEST(Plot, WritesFrameWhenNothingIsDrawable) {
   const func::TFunction empty(
       [](double) { return std::numeric_limits<double>::quiet_NaN(); },
@@ -102,6 +114,7 @@ TEST(Plot, WritesFrameWhenNothingIsDrawable) {
   std::remove("plot_empty.svg");
 }
 
+// Плохие аргументы графика печатают предупреждение и бросают исключение.
 TEST(Plot, RejectsBadArgumentsWithWarning) {
   const func::TFunctionFactory factory;
   const auto f = factory.Create("ident");

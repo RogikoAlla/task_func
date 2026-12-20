@@ -5,6 +5,7 @@
 
 #include <vector>
 
+// Сумма считается в точке, производная — сумма производных.
 TEST(Addition, AddsPointwise) {
   const func::TFunctionFactory factory;
   const auto x = factory.Create("ident");
@@ -23,6 +24,7 @@ TEST(Addition, AddsPointwise) {
   EXPECT_DOUBLE_EQ(nested.GetDeriv(2.0), 1.0);
 }
 
+// Сумма x^2 и полинома из примера, производная в точках 1 и 2.
 TEST(Addition, AddsPowerAndPolynomialFromExample) {
   const func::TFunctionFactory factory;
   const auto f = factory.Create("power", 2);

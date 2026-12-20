@@ -4,6 +4,7 @@
 
 #include <vector>
 
+// Полином из примера: значение, производная и строка.
 TEST(Polynomial, ValueDerivativeAndString) {
   const func::TFunctionFactory factory;
   const func::TFunctionPtr g =
@@ -16,6 +17,7 @@ TEST(Polynomial, ValueDerivativeAndString) {
   EXPECT_EQ(g->Type(), "polynomial");
 }
 
+// Полином из одного коэффициента — константа с нулевой производной.
 TEST(Polynomial, ConstantPolynomialHasZeroDerivative) {
   const func::TFunctionFactory factory;
   const func::TFunctionPtr g =
@@ -25,6 +27,7 @@ TEST(Polynomial, ConstantPolynomialHasZeroDerivative) {
   EXPECT_EQ(g->ToString(), "7");
 }
 
+// Отрицательный коэффициент печатается со знаком минус.
 TEST(Polynomial, NegativeCoefficient) {
   const func::TFunctionFactory factory;
   const func::TFunctionPtr g =
@@ -34,6 +37,7 @@ TEST(Polynomial, NegativeCoefficient) {
   EXPECT_EQ(g->ToString(), "1 + -2*x");
 }
 
+// Пустой список, число или отсутствие параметра дают исключение.
 TEST(Polynomial, RejectsEmptyOrWrongParameter) {
   const func::TFunctionFactory factory;
   EXPECT_THROW(factory.Create("polynomial", std::vector<double>{}),

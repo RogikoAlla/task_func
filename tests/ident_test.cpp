@@ -4,6 +4,7 @@
 
 #include <vector>
 
+// ident: значение x, производная 1, строка "x".
 TEST(Ident, ValueDerivativeAndString) {
   const func::TFunctionFactory factory;
   const func::TFunctionPtr f = factory.Create("ident");
@@ -14,6 +15,7 @@ TEST(Ident, ValueDerivativeAndString) {
   EXPECT_EQ(f->Type(), "ident");
 }
 
+// ident не принимает ни число, ни список.
 TEST(Ident, RejectsParameter) {
   const func::TFunctionFactory factory;
   EXPECT_THROW(factory.Create("ident", 1.0), std::logic_error);

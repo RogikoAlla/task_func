@@ -4,6 +4,7 @@
 
 #include <cmath>
 
+// e^x: значение и производная совпадают.
 TEST(Exponential, ValueMatchesDerivative) {
   const func::TFunctionFactory factory;
   const func::TFunctionPtr f = factory.Create("exp");
@@ -14,6 +15,7 @@ TEST(Exponential, ValueMatchesDerivative) {
   EXPECT_EQ(f->Type(), "exp");
 }
 
+// exp не принимает параметр.
 TEST(Exponential, RejectsParameter) {
   const func::TFunctionFactory factory;
   EXPECT_THROW(factory.Create("exp", 1.0), std::logic_error);

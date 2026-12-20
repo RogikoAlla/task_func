@@ -4,6 +4,7 @@
 
 #include <cmath>
 
+// x^2: значение, производная 2x и строка "x^2".
 TEST(Power, ValueDerivativeAndString) {
   const func::TFunctionFactory factory;
   const func::TFunctionPtr square = factory.Create("power", 2.0);
@@ -16,6 +17,7 @@ TEST(Power, ValueDerivativeAndString) {
   EXPECT_EQ(square->Type(), "power");
 }
 
+// Дробная степень отрицательного числа даёт NaN и не бросает исключение.
 TEST(Power, NegativeBaseWithFractionalExponentIsNan) {
   const func::TFunctionFactory factory;
   const func::TFunctionPtr root = factory.Create("power", 0.5);
@@ -23,6 +25,7 @@ TEST(Power, NegativeBaseWithFractionalExponentIsNan) {
   EXPECT_TRUE(std::isnan((*root)(-1.0)));
 }
 
+// power без показателя даёт исключение.
 TEST(Power, RejectsMissingExponent) {
   const func::TFunctionFactory factory;
   EXPECT_THROW(factory.Create("power"), std::logic_error);

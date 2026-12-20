@@ -3,6 +3,7 @@
 
 #include <gtest/gtest.h>
 
+// Произведение 3 * x^2 и производная 6x.
 TEST(Multiplication, MultipliesPointwise) {
   const func::TFunctionFactory factory;
   const auto square = factory.Create("power", 2);
@@ -16,6 +17,7 @@ TEST(Multiplication, MultipliesPointwise) {
   EXPECT_DOUBLE_EQ(product.GetDeriv(-2.0), -12.0);
 }
 
+// x * x даёт производную 2x по правилу произведения.
 TEST(Multiplication, UsesProductRuleForTwoVariables) {
   const func::TFunctionFactory factory;
   const auto x = factory.Create("ident");

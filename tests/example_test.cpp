@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+// Пример из задания: указатели в vector, ToString и значения в точке 10.
 TEST(Example, EvaluatesCreatedFunctionsAtPoint) {
   func::TFunctionFactory factory;
   std::vector<func::TFunctionPtr> cont;

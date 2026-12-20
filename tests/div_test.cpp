@@ -5,6 +5,7 @@
 
 #include <cmath>
 
+// 8 / 2 равно 4, производная константы равна 0.
 TEST(Division, DividesPointwise) {
   const func::TFunctionFactory factory;
   const auto eight = factory.Create("const", 8.0);
@@ -15,6 +16,7 @@ TEST(Division, DividesPointwise) {
   EXPECT_DOUBLE_EQ(quotient.GetDeriv(1.0), 0.0);
 }
 
+// Деление на ноль даёт бесконечность и не бросает исключение.
 TEST(Division, ZeroDenominatorIsNotAnException) {
   const func::TFunctionFactory factory;
   const auto one = factory.Create("const", 1.0);

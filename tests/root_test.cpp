@@ -9,12 +9,14 @@
 #include <stdexcept>
 #include <string>
 
+// Ноль итераций возвращает начальную точку.
 TEST(Root, ZeroIterationsReturnsStart) {
   const func::TFunctionFactory factory;
   const func::TFunction shifted = *factory.Create("ident") - *factory.Create("const", 2.0);
   EXPECT_DOUBLE_EQ(func::FindRoot(shifted, 0.0, 0, 1.0), 0.0);
 }
 
+// Один шаг с шагом 1 для x - 2 попадает в корень 2.
 TEST(Root, OneStepReachesLinearRoot) {
   const func::TFunctionFactory factory;
   const func::TFunction shifted = *factory.Create("ident") - *factory.Create("const", 2.0);
@@ -22,6 +24,7 @@ TEST(Root, OneStepReachesLinearRoot) {
   EXPECT_DOUBLE_EQ(func::FindRoot(shifted, 5.0, 1, 1.0), 2.0);
 }
 
+// Спуск для x^2 - 4 с двух сторон приходит к 2 и к -2.
 TEST(Root, DescendsToSquareRoot) {
   const func::TFunctionFactory factory;
   const func::TFunction equation =
@@ -30,6 +33,7 @@ TEST(Root, DescendsToSquareRoot) {
   EXPECT_NEAR(func::FindRoot(equation, -3.0, 80, 0.05), -2.0, 1e-6);
 }
 
+// Отрицательное число итераций печатает предупреждение и бросает исключение.
 TEST(Root, NegativeIterationsAreReported) {
   const func::TFunctionFactory factory;
   const func::TFunction shifted =
